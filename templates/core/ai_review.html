@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Review AI Plan — TrainForge{% endblock %}
+{% block page_title %}Review AI Exercises{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'plan_list' plan.client.pk %}">{{ plan.client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">Review AI exercises</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Review & Save AI Exercises</h1>
+    <p class="page-subtitle">{{ plan.name }} · Edit any field before saving</p>
+  </div>
+</div>
+
+<form method="post" novalidate aria-label="Review and save AI exercises">
+  {% csrf_token %}
+
+  {% for exercise in exercises %}
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size:14px;">Exercise {{ forloop.counter }}</h2>
+      <span class="badge badge-blue">AI suggested</span>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label class="field-label" for="name_{{ forloop.counter0 }}">Exercise name</label>
+        <input type="text" id="name_{{ forloop.counter0 }}" name="name_{{ forloop.counter0 }}"
+               class="field-input" value="{{ exercise.name }}" required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="description_{{ forloop.counter0 }}">Description</label>
+        <textarea id="description_{{ forloop.counter0 }}" name="description_{{ forloop.counter0 }}"
+                  class="field-input" rows="2">{{ exercise.description }}</textarea>
+      </div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label class="field-label" for="sets_{{ forloop.counter0 }}">Sets</label>
+          <input type="number" id="sets_{{ forloop.counter0 }}" name="sets_{{ forloop.counter0 }}"
+                 class="field-input" value="{{ exercise.sets }}" min="1">
+        </div>
+        <div class="field">
+          <label class="field-label" for="reps_{{ forloop.counter0 }}">Reps</label>
+          <input type="number" id="reps_{{ forloop.counter0 }}" name="reps_{{ forloop.counter0 }}"
+                 class="field-input" value="{{ exercise.reps }}" min="1">
+        </div>
+        <div class="field">
+          <label class="field-label" for="weight_kg_{{ forloop.counter0 }}">Weight (kg)</label>
+          <input type="number" id="weight_kg_{{ forloop.counter0 }}" name="weight_kg_{{ forloop.counter0 }}"
+                 class="field-input" value="{{ exercise.weight_kg|default:'' }}" step="2.5" min="0">
+        </div>
+        <div class="field">
+          <label class="field-label" for="rest_secs_{{ forloop.counter0 }}">Rest (seconds)</label>
+          <input type="number" id="rest_secs_{{ forloop.counter0 }}" name="rest_secs_{{ forloop.counter0 }}"
+                 class="field-input" value="{{ exercise.rest_secs|default:60 }}" min="0">
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+    <a href="{% url 'ai_generate' plan.pk %}" class="btn btn-secondary">Regenerate</a>
+    <a href="{% url 'plan_list' plan.client.pk %}" class="btn btn-secondary">Discard</a>
+    <button type="submit" class="btn btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      Save {{ exercises|length }} exercises
+    </button>
+  </div>
+</form>
+{% endblock %}

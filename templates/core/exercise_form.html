@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — TrainForge{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'plan_list' plan.client.pk %}">{{ plan.client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ title }}</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">{{ plan.name }} · {{ plan.client.full_name }}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:680px;">
+  <div class="card-header">
+    <h2 class="card-title">Exercise details</h2>
+  </div>
+  <div class="card-body">
+    <form method="post" novalidate aria-label="{{ title }} form">
+      {% csrf_token %}
+
+      <div class="field">
+        <label class="field-label" for="{{ form.name.id_for_label }}">Exercise name <span class="required" aria-label="required">*</span></label>
+        {{ form.name }}
+        {% if form.name.errors %}<span class="field-error" role="alert">{{ form.name.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.description.id_for_label }}">Description & coaching cues</label>
+        {{ form.description }}
+        <span class="field-hint">How to perform the exercise correctly — shown during sessions</span>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label class="field-label" for="{{ form.sets.id_for_label }}">Sets <span class="required" aria-label="required">*</span></label>
+          {{ form.sets }}
+          {% if form.sets.errors %}<span class="field-error" role="alert">{{ form.sets.errors|join:", " }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.reps.id_for_label }}">Reps <span class="required" aria-label="required">*</span></label>
+          {{ form.reps }}
+          {% if form.reps.errors %}<span class="field-error" role="alert">{{ form.reps.errors|join:", " }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.weight_kg.id_for_label }}">Weight (kg)</label>
+          {{ form.weight_kg }}
+          <span class="field-hint">Leave blank for bodyweight</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.rest_secs.id_for_label }}">Rest (seconds)</label>
+          {{ form.rest_secs }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.duration_secs.id_for_label }}">Duration (seconds)</label>
+          {{ form.duration_secs }}
+          <span class="field-hint">For timed exercises e.g. planks</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.order_index.id_for_label }}">Order</label>
+          {{ form.order_index }}
+          <span class="field-hint">Position in the workout</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--parchment);margin-top:8px;">
+        <a href="{% url 'plan_list' plan.client.pk %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ action }} exercise</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

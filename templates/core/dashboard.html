@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — TrainForge{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}{{ today|date:"l, d F Y" }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'client_create' %}" class="btn btn-primary">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  Add client
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <span aria-current="page">Dashboard</span>
+</nav>
+
+<!-- Page header -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Welcome back, {{ user.first_name|default:user.username }} 👋</h1>
+    <p class="page-subtitle">Here's what's happening today</p>
+  </div>
+</div>
+
+<!-- Stat cards -->
+<section aria-labelledby="stats-heading">
+  <h2 id="stats-heading" class="sr-only">Summary statistics</h2>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Active clients</div>
+      <div class="stat-val">{{ total_clients }}</div>
+      <div class="stat-sub"><a href="{% url 'client_list' %}" style="color:var(--moss);font-weight:500;">View all →</a></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active plans</div>
+      <div class="stat-val">{{ total_plans }}</div>
+      <div class="stat-sub">Across all clients</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sessions today</div>
+      <div class="stat-val">{{ today_sessions.count }}</div>
+      <div class="stat-sub"><a href="{% url 'calendar' %}" style="color:var(--moss);font-weight:500;">Open calendar →</a></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Upcoming (7 days)</div>
+      <div class="stat-val">{{ upcoming.count }}</div>
+      <div class="stat-sub">Scheduled sessions</div>
+    </div>
+  </div>
+</section>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;">
+
+  <!-- Today's sessions -->
+  <section aria-labelledby="today-heading" class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" id="today-heading">Today's sessions</h2>
+        <p style="font-size:13px;color:var(--slate);margin-top:2px;">{{ today|date:"l, d F Y" }}</p>
+      </div>
+      <a href="{% url 'appointment_create' %}" class="btn btn-primary btn-sm">+ Book session</a>
+    </div>
+
+    {% if today_sessions %}
+    <ol aria-label="Today's appointments">
+      {% for appt in today_sessions %}
+      <li style="display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid var(--parchment);">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--ash);min-width:60px;">
+          {{ appt.start_time|date:"H:i" }}<br>{{ appt.end_time|date:"H:i" }}
+        </div>
+        <div style="width:3px;border-radius:99px;min-height:36px;background:var(--sage);flex-shrink:0;" aria-hidden="true"></div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:500;color:var(--ink);">{{ appt.client.full_name }}</div>
+          <div style="font-size:12px;color:var(--slate);">{{ appt.title }}</div>
+        </div>
+        <span class="badge badge-{% if appt.status == 'scheduled' %}green{% elif appt.status == 'completed' %}blue{% elif appt.status == 'cancelled' %}red{% else %}amber{% endif %}">
+          {{ appt.get_status_display }}
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </div>
+      <p class="empty-title">No sessions today</p>
+      <p class="empty-desc">Book a session to get started</p>
+      <a href="{% url 'appointment_create' %}" class="btn btn-primary">Book a session</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Recent clients -->
+  <section aria-labelledby="clients-heading" class="card">
+    <div class="card-header">
+      <h2 class="card-title" id="clients-heading">Recent clients</h2>
+      <a href="{% url 'client_list' %}" style="font-size:13px;font-weight:600;color:var(--moss);">View all</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+      {% if recent_clients %}
+      {% for client in recent_clients %}
+      <a href="{% url 'client_detail' client.pk %}" style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--parchment);transition:background 0.1s;">
+        <div class="avatar" style="background:#DDF3E8;color:#1A6641;width:36px;height:36px;font-size:13px;" aria-hidden="true">{{ client.initials }}</div>
+        <div>
+          <div style="font-size:14px;font-weight:500;color:var(--ink);">{{ client.full_name }}</div>
+          <div style="font-size:12px;color:var(--slate);">{{ client.goals|truncatechars:35|default:"No goals set" }}</div>
+        </div>
+      </a>
+      {% endfor %}
+      {% else %}
+      <div style="padding:24px;text-align:center;color:var(--slate);font-size:14px;">
+        No clients yet. <a href="{% url 'client_create' %}" style="color:var(--moss);font-weight:600;">Add your first client →</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}

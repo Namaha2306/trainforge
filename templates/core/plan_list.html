@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}Training Plans — {{ client.full_name }} — TrainForge{% endblock %}
+{% block page_title %}Training Plans{% endblock %}
+{% block page_subtitle %}{{ client.full_name }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'plan_create' client.pk %}" class="btn btn-primary">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  New plan
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_detail' client.pk %}">{{ client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">Training Plans</span>
+</nav>
+
+<!-- Page header -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Training Plans</h1>
+    <p class="page-subtitle">{{ client.full_name }} · {{ client.goals|truncatechars:60|default:"No goals set" }}</p>
+  </div>
+  <a href="{% url 'plan_create' client.pk %}" class="btn btn-primary">+ New plan</a>
+</div>
+
+{% if plans %}
+
+{% for plan in plans %}
+<section aria-labelledby="plan-{{ plan.pk }}-title" class="card" style="margin-bottom: 24px;">
+
+  <!-- Plan header -->
+  <div class="card-header">
+    <div>
+      <h2 id="plan-{{ plan.pk }}-title" class="card-title">{{ plan.name }}</h2>
+      <p style="font-size:13px;color:var(--slate);margin-top:3px;">
+        {% if plan.start_date %}Started {{ plan.start_date|date:"d M Y" }}{% endif %}
+        {% if plan.end_date %} · Ends {{ plan.end_date|date:"d M Y" }}{% endif %}
+        {% if plan.description %} · {{ plan.description|truncatechars:60 }}{% endif %}
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span class="badge {% if plan.is_active %}badge-green{% else %}badge-slate{% endif %}">
+        {% if plan.is_active %}Active{% else %}Inactive{% endif %}
+      </span>
+      <a href="{% url 'plan_edit' plan.pk %}" class="btn btn-secondary btn-sm" aria-label="Edit {{ plan.name }}">Edit plan</a>
+      <a href="{% url 'ai_generate' plan.pk %}" class="btn btn-secondary btn-sm" style="color:var(--moss);" aria-label="Generate exercises with AI for {{ plan.name }}">
+        ✨ AI generate
+      </a>
+      <a href="{% url 'plan_delete' plan.pk %}" class="btn btn-secondary btn-sm" style="color:var(--error);" aria-label="Delete {{ plan.name }}">Delete</a>
+    </div>
+  </div>
+
+  <!-- Exercises header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--parchment);background:#F7F5EF;">
+    <span style="font-size:13px;font-weight:600;color:var(--charcoal);">
+      Exercises
+      <span style="font-size:12px;color:var(--slate);font-weight:400;">({{ plan.exercises.count }} in this plan)</span>
+    </span>
+    <a href="{% url 'exercise_create' plan.pk %}" class="btn btn-secondary btn-sm" aria-label="Add exercise to {{ plan.name }}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add exercise
+    </a>
+  </div>
+
+  <!-- Exercise list -->
+  {% if plan.exercises.all %}
+  <ol aria-label="Exercises in {{ plan.name }}">
+    {% for exercise in plan.exercises.all %}
+    <li style="display:flex;align-items:flex-start;gap:16px;padding:18px 24px;border-bottom:1px solid var(--parchment);">
+
+      <!-- Order number -->
+      <div style="width:28px;height:28px;border-radius:6px;background:var(--cream);border:1px solid var(--parchment);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--slate);flex-shrink:0;margin-top:2px;" aria-label="Exercise {{ forloop.counter }}">
+        {{ forloop.counter }}
+      </div>
+
+      <!-- Exercise info -->
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px;">{{ exercise.name }}</div>
+        {% if exercise.description %}
+        <div style="font-size:13px;color:var(--slate);line-height:1.5;margin-bottom:10px;">{{ exercise.description }}</div>
+        {% endif %}
+
+        <!-- Stats pills -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;" role="list" aria-label="{{ exercise.name }} targets">
+          <div style="background:var(--cream);border:1px solid var(--parchment);border-radius:10px;padding:6px 14px;text-align:center;min-width:64px;" role="listitem">
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--ink);line-height:1;">{{ exercise.sets }}</div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ash);margin-top:2px;">Sets</div>
+          </div>
+          <div style="background:var(--cream);border:1px solid var(--parchment);border-radius:10px;padding:6px 14px;text-align:center;min-width:64px;" role="listitem">
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--ink);line-height:1;">{{ exercise.reps }}</div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ash);margin-top:2px;">Reps</div>
+          </div>
+          {% if exercise.weight_kg %}
+          <div style="background:var(--cream);border:1px solid var(--parchment);border-radius:10px;padding:6px 14px;text-align:center;min-width:64px;" role="listitem">
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--ink);line-height:1;">{{ exercise.weight_kg|floatformat:0 }}kg</div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ash);margin-top:2px;">Weight</div>
+          </div>
+          {% endif %}
+          {% if exercise.rest_secs %}
+          <div style="background:var(--cream);border:1px solid var(--parchment);border-radius:10px;padding:6px 14px;text-align:center;min-width:64px;" role="listitem">
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--ink);line-height:1;">{{ exercise.rest_secs }}s</div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ash);margin-top:2px;">Rest</div>
+          </div>
+          {% endif %}
+          {% if exercise.duration_secs %}
+          <div style="background:var(--cream);border:1px solid var(--parchment);border-radius:10px;padding:6px 14px;text-align:center;min-width:64px;" role="listitem">
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--ink);line-height:1;">{{ exercise.duration_secs }}s</div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ash);margin-top:2px;">Duration</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <a href="{% url 'exercise_edit' exercise.pk %}" class="btn btn-secondary btn-sm" aria-label="Edit {{ exercise.name }}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </a>
+        <a href="{% url 'exercise_delete' exercise.pk %}" class="btn btn-secondary btn-sm" style="color:var(--error);" aria-label="Delete {{ exercise.name }}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        </a>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% else %}
+  <!-- Empty state for exercises -->
+  <div style="text-align:center;padding:32px 24px;">
+    <p style="font-size:14px;color:var(--slate);margin-bottom:16px;">No exercises in this plan yet.</p>
+    <a href="{% url 'exercise_create' plan.pk %}" class="btn btn-primary btn-sm">Add first exercise</a>
+  </div>
+  {% endif %}
+
+</section>
+{% endfor %}
+
+{% else %}
+<!-- Empty state for plans -->
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+    </div>
+    <h2 class="empty-title">No training plans yet</h2>
+    <p class="empty-desc">Create {{ client.first_name }}'s first personalised program</p>
+    <a href="{% url 'plan_create' client.pk %}" class="btn btn-primary">Create first plan</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

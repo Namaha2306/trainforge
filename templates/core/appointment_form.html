@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Book Session — TrainForge{% endblock %}
+{% block page_title %}Book Session{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'calendar' %}">Calendar</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{% if appt %}Edit session{% else %}Book session{% endif %}</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if appt %}Edit Session{% else %}Book a Session{% endif %}</h1>
+    <p class="page-subtitle">Schedule a training appointment with a client</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <div class="card-header">
+    <h2 class="card-title">Session details</h2>
+  </div>
+  <div class="card-body">
+    <form method="post" novalidate aria-label="Book session form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">{{ form.non_field_errors|join:", " }}</div>
+      {% endif %}
+
+      <div class="field">
+        <label class="field-label" for="{{ form.client.id_for_label }}">Client <span class="required" aria-label="required">*</span></label>
+        {{ form.client }}
+        {% if form.client.errors %}<span class="field-error" role="alert">{{ form.client.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.title.id_for_label }}">Session title <span class="required" aria-label="required">*</span></label>
+        {{ form.title }}
+        {% if form.title.errors %}<span class="field-error" role="alert">{{ form.title.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="{{ form.start_time.id_for_label }}">Start time <span class="required" aria-label="required">*</span></label>
+          {{ form.start_time }}
+          {% if form.start_time.errors %}<span class="field-error" role="alert">{{ form.start_time.errors|join:", " }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.end_time.id_for_label }}">End time <span class="required" aria-label="required">*</span></label>
+          {{ form.end_time }}
+          {% if form.end_time.errors %}<span class="field-error" role="alert">{{ form.end_time.errors|join:", " }}</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--parchment);margin-top:8px;">
+        <a href="{% url 'calendar' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{% if appt %}Save changes{% else %}Book session{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

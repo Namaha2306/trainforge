@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Delete Plan — TrainForge{% endblock %}
+{% block page_title %}Delete Plan{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'plan_list' plan.client.pk %}">{{ plan.client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">Delete plan</span>
+</nav>
+
+<div class="card" style="max-width:480px;margin:0 auto;padding:32px;">
+  <div style="width:52px;height:52px;border-radius:50%;background:var(--error-bg);border:1px solid #f5c6c2;display:flex;align-items:center;justify-content:center;margin-bottom:20px;color:var(--error);">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+  </div>
+  <h1 style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--ink);margin-bottom:12px;">Delete "{{ plan.name }}"?</h1>
+  <p style="font-size:14px;color:var(--slate);line-height:1.6;margin-bottom:24px;">
+    This will permanently delete <strong>{{ plan.name }}</strong> and all {{ plan.exercises.count }} exercise(s) inside it. Progress logs linked to these exercises will also be removed. This cannot be undone.
+  </p>
+  <form method="post" style="display:flex;gap:12px;">
+    {% csrf_token %}
+    <a href="{% url 'plan_list' plan.client.pk %}" class="btn btn-secondary" style="flex:1;justify-content:center;">Cancel</a>
+    <button type="submit" class="btn btn-danger" style="flex:1;justify-content:center;min-height:44px;">Yes, delete</button>
+  </form>
+</div>
+{% endblock %}

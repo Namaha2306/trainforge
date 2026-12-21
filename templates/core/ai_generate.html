@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}AI Generate — {{ plan.name }} — TrainForge{% endblock %}
+{% block page_title %}AI Plan Generator{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'plan_list' plan.client.pk %}">{{ plan.client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">AI Generate</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">✨ AI Exercise Generator</h1>
+    <p class="page-subtitle">{{ plan.name }} · {{ plan.client.full_name }}</p>
+  </div>
+</div>
+
+<div style="max-width:640px;">
+
+  <!-- Client context card -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-header"><h2 class="card-title">Client context</h2></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Client</div>
+          <div style="font-size:14px;color:var(--ink);">{{ plan.client.full_name }}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Plan</div>
+          <div style="font-size:14px;color:var(--ink);">{{ plan.name }}</div>
+        </div>
+        <div style="grid-column:1/-1;">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Goals</div>
+          <div style="font-size:14px;color:var(--ink);">{{ plan.client.goals|default:"No goals set — edit the client profile to add goals." }}</div>
+        </div>
+        {% if plan.description %}
+        <div style="grid-column:1/-1;">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Plan description</div>
+          <div style="font-size:14px;color:var(--ink);">{{ plan.description }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate form -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Generate exercises</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:var(--slate);line-height:1.6;margin-bottom:20px;">
+        The AI will generate 5 personalised exercises based on {{ plan.client.first_name }}'s goals and plan details.
+        You will review and edit them before anything is saved.
+      </p>
+
+      <div style="background:var(--cream);border:1px solid var(--parchment);border-radius:var(--r-lg);padding:16px;margin-bottom:24px;font-size:13px;color:var(--slate);line-height:1.7;">
+        <strong style="color:var(--ink);">What the AI will generate:</strong><br>
+        Exercise name · Form description and coaching cues · Sets · Reps · Suggested weight · Rest period
+      </div>
+
+      <form method="post" aria-label="Generate AI workout plan">
+        {% csrf_token %}
+        <div style="display:flex;gap:12px;">
+          <a href="{% url 'plan_list' plan.client.pk %}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,var(--forest),var(--moss));">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Generate with AI
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

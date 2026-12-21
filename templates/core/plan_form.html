@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — TrainForge{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_detail' client.pk %}">{{ client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'plan_list' client.pk %}">Plans</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ title }}</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">For {{ client.full_name }}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <div class="card-header">
+    <h2 class="card-title">Plan details</h2>
+  </div>
+  <div class="card-body">
+    <form method="post" novalidate aria-label="{{ title }} form">
+      {% csrf_token %}
+
+      <div class="field">
+        <label class="field-label" for="{{ form.name.id_for_label }}">Plan name <span class="required" aria-label="required">*</span></label>
+        {{ form.name }}
+        {% if form.name.errors %}<span class="field-error" role="alert">{{ form.name.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        <span class="field-hint">Brief overview of the program goals and approach</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="{{ form.start_date.id_for_label }}">Start date</label>
+          {{ form.start_date }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.end_date.id_for_label }}">End date</label>
+          {{ form.end_date }}
+        </div>
+      </div>
+
+      <div class="field" style="flex-direction:row;align-items:center;gap:12px;">
+        {{ form.is_active }}
+        <label class="field-label" for="{{ form.is_active.id_for_label }}" style="margin:0;">Active plan</label>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--parchment);margin-top:8px;">
+        <a href="{% url 'plan_list' client.pk %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ action }} plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.full_name }} — TrainForge{% endblock %}
+{% block page_title %}{{ client.full_name }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'client_edit' client.pk %}" class="btn btn-secondary btn-sm">Edit client</a>
+<a href="{% url 'plan_create' client.pk %}" class="btn btn-primary">+ New plan</a>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ client.full_name }}</span>
+</nav>
+
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="avatar" style="width:52px;height:52px;background:#DDF3E8;color:#1A6641;font-size:18px;font-weight:700;" aria-hidden="true">{{ client.initials }}</div>
+    <div>
+      <h1 class="page-title">{{ client.full_name }}</h1>
+      <p class="page-subtitle">{{ client.email|default:"No email" }}{% if client.phone %} · {{ client.phone }}{% endif %}</p>
+    </div>
+  </div>
+  <span class="badge {% if client.is_active %}badge-green{% else %}badge-slate{% endif %}">
+    {% if client.is_active %}Active{% else %}Inactive{% endif %}
+  </span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
+
+  <!-- Left column — plans -->
+  <div>
+
+    <!-- Client info card -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <h2 class="card-title">Profile</h2>
+        <a href="{% url 'client_edit' client.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Goals</div>
+            <div style="font-size:14px;color:var(--ink);">{{ client.goals|default:"Not set"|linebreaksbr }}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Preferred days</div>
+            <div style="font-size:14px;color:var(--ink);">{{ client.preferred_appt_days|default:"Not set" }}</div>
+          </div>
+          {% if client.date_of_birth %}
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Date of birth</div>
+            <div style="font-size:14px;color:var(--ink);">{{ client.date_of_birth|date:"d M Y" }}</div>
+          </div>
+          {% endif %}
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Member since</div>
+            <div style="font-size:14px;color:var(--ink);">{{ client.created_at|date:"M Y" }}</div>
+          </div>
+        </div>
+        {% if client.notes %}
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--parchment);">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ash);margin-bottom:4px;">Notes</div>
+          <div style="font-size:14px;color:var(--slate);line-height:1.6;">{{ client.notes }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Plans summary -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Training Plans <span style="font-size:13px;color:var(--slate);font-weight:400;">({{ plans.count }})</span></h2>
+        <a href="{% url 'plan_list' client.pk %}" class="btn btn-secondary btn-sm">View all</a>
+      </div>
+
+      {% if plans %}
+      {% for plan in plans %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--parchment);">
+        <div>
+          <div style="font-size:14px;font-weight:500;color:var(--ink);">{{ plan.name }}</div>
+          <div style="font-size:12px;color:var(--slate);margin-top:2px;">{{ plan.exercises.count }} exercise{{ plan.exercises.count|pluralize }}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge {% if plan.is_active %}badge-green{% else %}badge-slate{% endif %}">
+            {% if plan.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+          <a href="{% url 'plan_list' client.pk %}" class="btn btn-secondary btn-sm">Open</a>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div style="padding:24px;text-align:center;color:var(--slate);font-size:14px;">
+        No plans yet. <a href="{% url 'plan_create' client.pk %}" style="color:var(--moss);font-weight:600;">Create first plan →</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Right column — quick actions -->
+  <div>
+
+    <!-- Quick actions -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h2 class="card-title">Quick actions</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+        <a href="{% url 'plan_create' client.pk %}" class="btn btn-primary" style="justify-content:center;">+ New training plan</a>
+        <a href="{% url 'appointment_create' %}?client={{ client.pk }}" class="btn btn-secondary" style="justify-content:center;">Book session</a>
+        <a href="{% url 'progress' client.pk %}" class="btn btn-secondary" style="justify-content:center;">View progress</a>
+        <a href="{% url 'client_edit' client.pk %}" class="btn btn-secondary" style="justify-content:center;">Edit profile</a>
+      </div>
+    </div>
+
+    <!-- Recent progress -->
+    {% if recent_logs %}
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Recent logs</h2></div>
+      {% for log in recent_logs %}
+      <div style="padding:12px 20px;border-bottom:1px solid var(--parchment);font-size:13px;">
+        <div style="font-weight:500;color:var(--ink);">{{ log.exercise.name }}</div>
+        <div style="color:var(--slate);margin-top:2px;">
+          {{ log.logged_date|date:"d M" }}
+          {% if log.actual_weight_kg %} · {{ log.actual_weight_kg|floatformat:1 }}kg{% endif %}
+          {% if log.actual_sets and log.actual_reps %} · {{ log.actual_sets }}×{{ log.actual_reps }}{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      <div style="padding:12px 20px;">
+        <a href="{% url 'progress' client.pk %}" style="font-size:13px;font-weight:600;color:var(--moss);">View all progress →</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

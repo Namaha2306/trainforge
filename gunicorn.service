@@ -1,0 +1,18 @@
+[Unit]
+Description=TrainForge Gunicorn daemon
+After=network.target
+
+[Service]
+# Replace youruser with your server username
+User=youruser
+Group=www-data
+WorkingDirectory=/home/youruser/trainforge_project
+EnvironmentFile=/home/youruser/trainforge_project/.env
+Environment="DJANGO_SETTINGS_MODULE=config.settings_production"
+ExecStart=/home/youruser/trainforge_project/venv/bin/gunicorn \
+          --workers 3 \
+          --bind unix:/run/gunicorn.sock \
+          config.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

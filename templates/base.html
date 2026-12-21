@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TrainForge{% endblock %}</title>
+  <meta name="description" content="{% block description %}TrainForge — SaaS platform for personal trainers{% endblock %}" />
+
+  {% load static %}
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Base CSS -->
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- WCAG 2.4.1 — Skip link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  {% if user.is_authenticated %}
+
+  <!-- ═══════════════ APP SHELL ═══════════════════════════════ -->
+  <div class="app-shell">
+
+    <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-logo-wrap">
+        <a href="{% url 'landing' %}" class="sidebar-logo" aria-label="TrainForge home">
+          Train<span>Forge</span>
+        </a>
+        <div class="sidebar-role">Trainer portal</div>
+      </div>
+
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+
+        <div class="nav-section-label">Manage</div>
+        <a href="{% url 'client_list' %}" class="nav-link {% if 'client' in request.resolver_match.url_name %}active{% endif %}"
+           {% if 'client' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Clients
+        </a>
+
+        <a href="{% url 'calendar' %}" class="nav-link {% if request.resolver_match.url_name == 'calendar' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'calendar' %}aria-current="page"{% endif %}>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Calendar
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar" aria-hidden="true">
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          </div>
+          <div>
+            <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+            <div class="user-label">{{ user.get_role_display|default:"Trainer" }}</div>
+          </div>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Sign out
+          </button>
+        </form>
+      </div>
+    </nav>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- ── TOPBAR ────────────────────────────────────────────── -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <!-- Hamburger menu — mobile only (WCAG: marker flagged this) -->
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <span class="ham-line" aria-hidden="true"></span>
+          <span class="ham-line" aria-hidden="true"></span>
+          <span class="ham-line" aria-hidden="true"></span>
+        </button>
+        <span class="topbar-title">{% block page_title %}TrainForge{% endblock %}</span>
+        {% block topbar_sub %}<span class="topbar-divider" aria-hidden="true"></span><span class="topbar-sub">{% block page_subtitle %}{% endblock %}</span>{% endblock %}
+      </div>
+      <div class="topbar-right">
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <!-- ── MAIN CONTENT ──────────────────────────────────────── -->
+    <main class="main" id="main-content">
+
+      <!-- Flash messages — WCAG 4.1.3 aria-live -->
+      {% if messages %}
+      <div aria-live="polite" aria-atomic="true">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="alert">
+          <span class="alert-icon" aria-hidden="true">
+            {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% else %}ℹ{% endif %}
+          </span>
+          {{ message }}
+          <button class="alert-close" aria-label="Dismiss message" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+
+    </main>
+
+  </div><!-- end app-shell -->
+
+  {% endif %}
+
+  <!-- Base JS -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+
+</body>
+</html>

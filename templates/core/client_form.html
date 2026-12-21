@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — TrainForge{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ title }}</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">{% if client %}Update client profile{% else %}Add a new client to your roster{% endif %}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <div class="card-header">
+    <h2 class="card-title">Client details</h2>
+  </div>
+  <div class="card-body">
+    <form method="post" novalidate aria-label="{{ title }} form">
+      {% csrf_token %}
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="{{ form.first_name.id_for_label }}">First name <span class="required" aria-label="required">*</span></label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<span class="field-error" role="alert">{{ form.first_name.errors|join:", " }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.last_name.id_for_label }}">Last name <span class="required" aria-label="required">*</span></label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<span class="field-error" role="alert">{{ form.last_name.errors|join:", " }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.phone.id_for_label }}">Phone</label>
+          {{ form.phone }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.date_of_birth.id_for_label }}">Date of birth</label>
+          {{ form.date_of_birth }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.preferred_appt_time.id_for_label }}">Preferred session time</label>
+          {{ form.preferred_appt_time }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.goals.id_for_label }}">Goals</label>
+        {{ form.goals }}
+        <span class="field-hint">What does this client want to achieve?</span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.preferred_appt_days.id_for_label }}">Preferred training days</label>
+        {{ form.preferred_appt_days }}
+        <span class="field-hint">e.g. Monday, Wednesday, Friday</span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+        <span class="field-hint">Any additional notes about this client</span>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;padding-top:8px;border-top:1px solid var(--parchment);margin-top:8px;">
+        <a href="{% url 'client_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ action }} client</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — TrainForge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<main id="main-content" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--cream);padding:20px;">
+  <div style="width:100%;max-width:520px;">
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <a href="{% url 'landing' %}" style="font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--forest);letter-spacing:-0.03em;">
+        Train<span style="color:var(--brass);">Forge</span>
+      </a>
+      <p style="font-size:14px;color:var(--slate);margin-top:8px;">Create your trainer account — free forever</p>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card" style="padding:32px;">
+      <form method="post" novalidate aria-label="Create account form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">{{ form.non_field_errors|join:", " }}</div>
+        {% endif %}
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="{{ form.first_name.id_for_label }}">First name <span class="required">*</span></label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<span class="field-error">{{ form.first_name.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label class="field-label" for="{{ form.last_name.id_for_label }}">Last name <span class="required">*</span></label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<span class="field-error">{{ form.last_name.errors|join:", " }}</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="{{ form.gym_name.id_for_label }}">Gym or business name <span class="required">*</span></label>
+          {{ form.gym_name }}
+          {% if form.gym_name.errors %}<span class="field-error">{{ form.gym_name.errors|join:", " }}</span>{% endif %}
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="{{ form.username.id_for_label }}">Username <span class="required">*</span></label>
+          {{ form.username }}
+          {% if form.username.errors %}<span class="field-error">{{ form.username.errors|join:", " }}</span>{% endif %}
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="{{ form.email.id_for_label }}">Email <span class="required">*</span></label>
+          {{ form.email }}
+          {% if form.email.errors %}<span class="field-error">{{ form.email.errors|join:", " }}</span>{% endif %}
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="{{ form.password1.id_for_label }}">Password <span class="required">*</span></label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label class="field-label" for="{{ form.password2.id_for_label }}">Confirm password <span class="required">*</span></label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors|join:", " }}</span>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;">
+          Create account
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-size:14px;color:var(--slate);">
+        Already have an account? <a href="{% url 'login' %}" style="color:var(--moss);font-weight:600;">Sign in</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+</body>
+</html>

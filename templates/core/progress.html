@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% block title %}Progress — {{ client.full_name }} — TrainForge{% endblock %}
+{% block page_title %}Progress{% endblock %}
+{% block page_subtitle %}{{ client.full_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ex-tab { display:inline-flex;align-items:center;padding:8px 16px;min-height:38px;border:1.5px solid var(--parchment);border-radius:var(--r-full);background:var(--ivory);font-size:13px;font-weight:500;color:var(--slate);font-family:var(--font-body);cursor:pointer;transition:all 0.15s;text-decoration:none; }
+  .ex-tab:hover { border-color:var(--sand);color:var(--ink); }
+  .ex-tab.active { background:var(--forest);border-color:var(--forest);color:var(--white); }
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'client_detail' client.pk %}" class="btn btn-secondary btn-sm">← Back to client</a>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a href="{% url 'dashboard' %}">Dashboard</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_list' %}">Clients</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <a href="{% url 'client_detail' client.pk %}">{{ client.full_name }}</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">Progress</span>
+</nav>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Progress Tracking</h1>
+    <p class="page-subtitle">{{ client.full_name }} · {{ client.goals|truncatechars:60|default:"No goals set" }}</p>
+  </div>
+</div>
+
+{% if exercises %}
+
+<!-- Exercise selector -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;" role="tablist" aria-label="Select exercise">
+  {% for exercise in exercises %}
+  <a href="?exercise={{ exercise.pk }}"
+     class="ex-tab {% if selected and selected.pk == exercise.pk %}active{% endif %}"
+     role="tab"
+     aria-selected="{% if selected and selected.pk == exercise.pk %}true{% else %}false{% endif %}"
+     aria-label="{{ exercise.name }}">
+    {{ exercise.name }}
+  </a>
+  {% endfor %}
+</div>
+
+{% if selected %}
+
+<!-- Summary stats -->
+{% if logs %}
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+  <div class="stat-card">
+    <div class="stat-label">Starting weight</div>
+    <div class="stat-val">{{ logs.0.actual_weight_kg|floatformat:1|default:"—" }}<span style="font-size:16px;font-weight:400;color:var(--slate);"> kg</span></div>
+    <div class="stat-sub">{{ logs.0.logged_date|date:"d M Y" }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Latest weight</div>
+    <div class="stat-val" style="color:var(--moss);">{{ logs|last|default:logs.0 }}</div>
+    <div class="stat-sub">
+      {% with last=logs|last %}
+      {{ last.actual_weight_kg|floatformat:1|default:"—" }} kg · {{ last.logged_date|date:"d M Y" }}
+      {% endwith %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Sessions logged</div>
+    <div class="stat-val">{{ logs|length }}</div>
+    <div class="stat-sub">For {{ selected.name }}</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Chart card -->
+<section aria-labelledby="chart-heading" class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title" id="chart-heading">{{ selected.name }} — Weight over time</h2>
+      <p style="font-size:12px;color:var(--slate);margin-top:3px;">Target: {{ selected.sets }} sets × {{ selected.reps }} reps{% if selected.weight_kg %} · {{ selected.weight_kg|floatformat:1 }}kg{% endif %}</p>
+    </div>
+    <!-- WCAG 1.1.1 — text alternative for chart -->
+    <button
+      onclick="document.getElementById('chart-table').classList.toggle('hidden')"
+      class="btn btn-secondary btn-sm"
+      aria-label="Toggle data table view">
+      View as table
+    </button>
+  </div>
+  <div class="card-body">
+    {% if logs %}
+    <div style="position:relative;height:260px;">
+      <canvas id="progress-chart"
+        role="img"
+        aria-label="{{ selected.name }} weight progression chart for {{ client.full_name }}">
+        <!-- Fallback text for screen readers -->
+        {% for log in logs %}{{ log.logged_date|date:"d M" }}: {{ log.actual_weight_kg|default:"—" }}kg. {% endfor %}
+      </canvas>
+    </div>
+
+    <!-- Text table alternative — WCAG 1.1.1 -->
+    <div id="chart-table" class="hidden" style="margin-top:16px;border:1px solid var(--parchment);border-radius:var(--r-md);overflow:hidden;" aria-label="{{ selected.name }} data table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Weight (kg)</th>
+            <th scope="col">Sets × Reps</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.logged_date|date:"d M Y" }}</td>
+            <td>{{ log.actual_weight_kg|floatformat:1|default:"—" }}</td>
+            <td>{{ log.actual_sets|default:"—" }} × {{ log.actual_reps|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+    <div style="height:200px;display:flex;align-items:center;justify-content:center;color:var(--slate);font-size:14px;">
+      No progress logged yet for {{ selected.name }}. Add your first entry below.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Session log table -->
+{% if logs %}
+<section aria-labelledby="log-heading" class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <h2 class="card-title" id="log-heading">Session log</h2>
+    <span class="badge badge-blue">{{ logs|length }} entries</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Sets</th>
+          <th scope="col">Reps</th>
+          <th scope="col">Weight (kg)</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs reversed %}
+        <tr>
+          <td>{{ log.logged_date|date:"d M Y" }}</td>
+          <td>{{ log.actual_sets|default:"—" }}</td>
+          <td>{{ log.actual_reps|default:"—" }}</td>
+          <td style="font-weight:600;color:var(--ink);">{{ log.actual_weight_kg|floatformat:1|default:"—" }}</td>
+          <td style="color:var(--slate);font-size:13px;">{{ log.notes|truncatechars:50|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- Log session form -->
+<section aria-labelledby="log-form-heading" class="card">
+  <div class="card-header" style="background:linear-gradient(135deg,var(--forest),var(--forest-light));">
+    <div>
+      <h2 class="card-title" id="log-form-heading" style="color:var(--white);">Log today's session</h2>
+      <p style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;">{{ client.full_name }} · {{ selected.name }}</p>
+    </div>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'progress_log' client.pk %}" novalidate aria-label="Log session form">
+      {% csrf_token %}
+
+      <!-- Show target as reminder -->
+      <div style="display:flex;gap:16px;padding:12px 16px;background:var(--cream);border-radius:var(--r-md);border:1px solid var(--parchment);margin-bottom:20px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ash);">Target sets</div>
+          <div style="font-size:18px;font-weight:700;color:var(--slate);">{{ selected.sets }}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ash);">Target reps</div>
+          <div style="font-size:18px;font-weight:700;color:var(--slate);">{{ selected.reps }}</div>
+        </div>
+        {% if selected.weight_kg %}
+        <div>
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ash);">Target weight</div>
+          <div style="font-size:18px;font-weight:700;color:var(--slate);">{{ selected.weight_kg|floatformat:1 }} kg</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Hidden field to pre-select this exercise -->
+      <input type="hidden" name="exercise" value="{{ selected.pk }}">
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label class="field-label" for="{{ form.actual_sets.id_for_label }}">Sets done <span class="required">*</span></label>
+          {{ form.actual_sets }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.actual_reps.id_for_label }}">Reps done <span class="required">*</span></label>
+          {{ form.actual_reps }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ form.actual_weight_kg.id_for_label }}">Weight used (kg)</label>
+          {{ form.actual_weight_kg }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.logged_date.id_for_label }}">Date <span class="required">*</span></label>
+        {{ form.logged_date }}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+        <span class="field-hint">How did it feel? Any form issues or personal records?</span>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          Save log
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endif %}
+
+{% else %}
+<!-- No exercises at all -->
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <h2 class="empty-title">No exercises yet</h2>
+    <p class="empty-desc">Create a training plan with exercises first, then log progress here.</p>
+    <a href="{% url 'plan_create' client.pk %}" class="btn btn-primary">Create a plan</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>.hidden { display: none; }</style>
+<script>
+{% if logs and selected %}
+// Build chart data from Django template context
+const labels = [{% for log in logs %}"{{ log.logged_date|date:'d M' }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+const data   = [{% for log in logs %}{{ log.actual_weight_kg|default:0 }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+const ctx = document.getElementById('progress-chart');
+if (ctx && data.length > 0) {
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Weight (kg)',
+        data,
+        borderColor:     '#2D7A52',
+        backgroundColor: 'rgba(45,122,82,0.08)',
+        borderWidth:     2.5,
+        pointBackgroundColor: '#2D7A52',
+        pointBorderColor:     '#FDFCF9',
+        pointBorderWidth: 2,
+        pointRadius:      5,
+        pointHoverRadius: 7,
+        fill: true,
+        tension: 0.35,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0D2B1F',
+          titleColor:      '#A8D5BA',
+          bodyColor:       '#FFFFFF',
+          padding:         10,
+          callbacks: { label: ctx => ` ${ctx.parsed.y} kg` },
+        },
+      },
+      scales: {
+        x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#6B6560', font: { size: 11 } } },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          ticks: { color: '#6B6560', font: { size: 11 }, callback: v => v + ' kg' },
+        },
+      },
+    },
+  });
+}
+{% endif %}
+</script>
+{% endblock %}
