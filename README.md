@@ -11,6 +11,15 @@ A multi-trainer client management web app for personal trainers, built with Djan
 - Data model: Subscription, User, Client, TrainingPlan, Exercise, Appointment, ProgressLog.
 - Production setup for Gunicorn, Nginx and WhiteNoise.
 
+## Screenshots
+| | |
+|---|---|
+| ![Landing page](screenshots/01-landing.png) | ![Sign in](screenshots/02-login.png) |
+| ![Trainer dashboard](screenshots/03-dashboard.png) | ![Client list](screenshots/04-clients.png) |
+| ![Training plans](screenshots/05-training-plans.png) | ![Progress tracking](screenshots/07-progress.png) |
+
+Screenshots show demo data only.
+
 ## Tech stack
 Python, Django, django-allauth, Bootstrap, JavaScript, WhiteNoise, Gunicorn, Nginx.
 

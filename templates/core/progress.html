@@ -60,12 +60,10 @@
   </div>
   <div class="stat-card">
     <div class="stat-label">Latest weight</div>
-    <div class="stat-val" style="color:var(--moss);">{{ logs|last|default:logs.0 }}</div>
-    <div class="stat-sub">
-      {% with last=logs|last %}
-      {{ last.actual_weight_kg|floatformat:1|default:"—" }} kg · {{ last.logged_date|date:"d M Y" }}
-      {% endwith %}
-    </div>
+    {% with last=logs|last %}
+    <div class="stat-val" style="color:var(--moss);">{{ last.actual_weight_kg|floatformat:1|default:"—" }}<span style="font-size:16px;font-weight:400;color:var(--slate);"> kg</span></div>
+    <div class="stat-sub">{{ last.logged_date|date:"d M Y" }}</div>
+    {% endwith %}
   </div>
   <div class="stat-card">
     <div class="stat-label">Sessions logged</div>

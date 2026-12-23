@@ -531,14 +531,14 @@ def progress_view(request, client_pk):
 
     if exercise_pk:
         selected = get_object_or_404(Exercise, pk=exercise_pk, training_plan__client=client)
-        logs = ProgressLog.objects.filter(
+        logs = list(ProgressLog.objects.filter(
             client=client, exercise=selected
-        ).order_by('logged_date')
+        ).order_by('logged_date'))
     elif exercises.exists():
         selected = exercises.first()
-        logs = ProgressLog.objects.filter(
+        logs = list(ProgressLog.objects.filter(
             client=client, exercise=selected
-        ).order_by('logged_date')
+        ).order_by('logged_date'))
 
     form = ProgressLogForm(client=client)
 
